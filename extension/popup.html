@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            width: 320px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a1a;
+            color: #ffffff;
+        }
+        
+        .container {
+            padding: 16px;
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .header img {
+            width: 32px;
+            height: 32px;
+        }
+        
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #00ff88;
+            margin: 0;
+        }
+        
+        .status-card {
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 1px solid #333;
+        }
+        
+        .status-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        
+        .status-label {
+            color: #888;
+            font-size: 14px;
+        }
+        
+        .status-value {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .led {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ff4444;
+            transition: all 0.3s;
+        }
+        
+        .led.active {
+            background: #00ff88;
+            box-shadow: 0 0 10px #00ff88;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-start {
+            background: #00ff88;
+            color: #1a1a1a;
+        }
+        
+        .btn-start:hover {
+            background: #00cc88;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+        }
+        
+        .btn-stop {
+            background: #ff4444;
+            color: white;
+        }
+        
+        .btn-stop:hover {
+            background: #cc0000;
+            box-shadow: 0 0 15px rgba(255, 68, 68, 0.5);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .stat-box {
+            background: #2a2a2a;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #333;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00ff88;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            color: #888;
+            font-size: 12px;
+        }
+        
+        .amd-badge {
+            text-align: center;
+            padding: 12px;
+            background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+            border-radius: 8px;
+            color: #00ff88;
+            font-size: 12px;
+            border: 1px solid #333;
+            margin-top: 8px;
+        }
+        
+        .amd-badge img {
+            width: 16px;
+            height: 16px;
+            vertical-align: middle;
+            margin-right: 4px;
+        }
+        
+        .footer {
+            text-align: center;
+            color: #666;
+            font-size: 10px;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="icons/icon48.png" alt="Deepfake Defender" >
+            <h1>Deepfake Defender</h1>
+        </div>
+        
+        <div class="status-card">
+            <div class="status-row">
+                <span class="status-label">Protection Status</span>
+                <div class="status-value">
+                    <span id="status-text">Inactive</span>
+                    <div class="led" id="status-led"></div>
+                </div>
+            </div>
+            <div class="status-row">
+                <span class="status-label">Current Page</span>
+                <span id="current-site" class="status-value" style="color: #888;">Not on video call</span>
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn btn-start" id="start-btn">Start Protection</button>
+            <button class="btn btn-stop" id="stop-btn">Stop</button>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-value" id="frame-count">0</div>
+                <div class="stat-label">Frames Analyzed</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="threat-count">0</div>
+                <div class="stat-label">Threats Found</div>
+            </div>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-value" id="confidence-score">0%</div>
+                <div class="stat-label">Avg Confidence</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="api-status">⚪</div>
+                <div class="stat-label">API Status</div>
+            </div>
+        </div>
+        
+        <div class="amd-badge">
+            ⚡ Powered by AMD ROCm Optimization
+        </div>
+        
+        <div class="footer">
+            v1.0.0 | Real-time Deepfake Detection
+        </div>
+    </div>
+    
+    <script src="popup.js"></script>
+</body>
+</html>
